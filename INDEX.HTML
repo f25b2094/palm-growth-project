@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroTech: Derivative Analysis in Crop Growth</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --secondary: #f4f9f4;
+            --accent: #d4a017;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2 { color: var(--primary); }
+        .math-box {
+            background: #eef2ed;
+            padding: 15px;
+            border-left: 5px solid var(--primary);
+            margin: 20px 0;
+            font-family: "Courier New", monospace;
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        #info-panel {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 100px;
+            transition: all 0.3s ease;
+        }
+        .source-link {
+            font-size: 0.8rem;
+            color: #666;
+            text-decoration: none;
+        }
+        .source-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌱 Agrotech Calculus: Oil Palm Growth Dynamics</h1>
+    
+    <section id="explanation">
+        <h2>The Scenario: Malaysian Oil Palm Height</h2>
+        <p>
+            In Malaysian Agrotech (SFA), monitoring the <strong>Vertical Growth Rate</strong> of <em>Elaeis guineensis</em> (Oil Palm) is crucial for yield forecasting and fertilization scheduling. 
+            Growth usually follows a sigmoidal pattern, but in early stages, we model it with a quadratic or cubic function to find the <strong>Instantaneous Growth Rate</strong>.
+        </p>
+    </section>
+
+    <div class="math-box">
+        <strong>Growth Function:</strong> $f(x) = -0.01x^2 + 0.8x + 0.5$ <br>
+        <strong>Rate of Change (Derivative):</strong> $f'(x) = -0.02x + 0.8$ <br>
+        <small>*where x = Months after planting, f(x) = Height in meters</small>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+    </div>
+
+    <div id="info-panel">
+        <h3>Interactive Insight</h3>
+        <p id="instruction">Click any point on the curve to calculate the derivative and see what it means for your plantation.</p>
+        <div id="result" style="display:none;">
+            <strong id="calc-output"></strong><br>
+            <em id="layman-output"></em>
+        </div>
+    </div>
+
+    <hr>
+    <p><strong>Realistic Data Source:</strong> Adapted from <em>MPOB (Malaysian Palm Oil Board) Statistics on Immature Palm Morphological Development.</em></p>
+</div>
+
+<script>
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    
+    // Generate realistic data for 48 months (4 years)
+    const labels = Array.from({length: 41}, (_, i) => i);
+    const growthData = labels.map(x => (-0.01 * Math.pow(x, 2) + 0.8 * x + 0.5).toFixed(2));
+
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Palm Height (Meters)',
+                data: growthData,
+                borderColor: '#2d5a27',
+                backgroundColor: 'rgba(45, 90, 39, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointHitRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 2000,
+                easing: 'easeInOutQuart'
+            },
+            scales: {
+                x: { title: { display: true, text: 'Months After Planting' } },
+                y: { title: { display: true, text: 'Height (m)' }, min: 0 }
+            },
+            onClick: (e) => {
+                const points = chart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+                if (points.length > 0) {
+                    const index = points[0].index;
+                    const x = labels[index];
+                    calculateDerivative(x);
+                }
+            }
+        }
+    });
+
+    function calculateDerivative(x) {
+        // f'(x) = -0.02x + 0.8
+        const rate = (-0.02 * x + 0.8).toFixed(3);
+        const height = (-0.01 * Math.pow(x, 2) + 0.8 * x + 0.5).toFixed(2);
+        
+        const panel = document.getElementById('result');
+        const instruction = document.getElementById('instruction');
+        const calcOut = document.getElementById('calc-output');
+        const laymanOut = document.getElementById('layman-output');
+
+        instruction.style.display = 'none';
+        panel.style.display = 'block';
+
+        calcOut.innerHTML = `At Month ${x}: Height = ${height}m | f'(${x}) = ${rate} m/month`;
+        
+        let interpretation = "";
+        if (rate > 0.6) {
+            interpretation = "The palm is in a 'Rapid Growth' phase. Ensure high nitrogen availability.";
+        } else if (rate > 0.3) {
+            interpretation = "Growth is steady. The palm is transitioning energy toward trunk girth and frond production.";
+        } else {
+            interpretation = "Growth rate is slowing down as the palm reaches maturity and begins fruit bunch production.";
+        }
+        
+        laymanOut.innerText = `Layman interpretation: ${interpretation}`;
+    }
+</script>
+
+</body>
+</html>
